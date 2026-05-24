@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>sage-502 | Cybersecurity Portfolio</title>
+  <meta
+    name="description"
+    content="Cybersecurity portfolio focused on system security and binary analysis."
+  />
+
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #111827;
+      --text: #d1d5db;
+      --muted: #8b949e;
+      --green: #7ee787;
+      --cyan: #79c0ff;
+      --border: #30363d;
+      --danger: #ff7b72;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(126, 231, 135, 0.08), transparent 32rem),
+        radial-gradient(circle at bottom right, rgba(121, 192, 255, 0.07), transparent 30rem),
+        var(--bg);
+      color: var(--text);
+      font-family:
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Monaco,
+        Consolas,
+        "Liberation Mono",
+        "Courier New",
+        monospace;
+      line-height: 1.65;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: min(960px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 72px;
+    }
+
+    .terminal {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(13, 17, 23, 0.82);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.red {
+      background: #ff5f56;
+    }
+
+    .dot.yellow {
+      background: #ffbd2e;
+    }
+
+    .dot.green {
+      background: #27c93f;
+    }
+
+    .terminal-title {
+      margin-left: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .terminal-body {
+      padding: 28px;
+    }
+
+    .prompt {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .command {
+      color: var(--text);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1.1em;
+      background: var(--green);
+      vertical-align: -0.15em;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .hero {
+      margin-bottom: 44px;
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      color: #f0f6fc;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 26px 0 0;
+    }
+
+    nav a {
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    nav a:hover {
+      border-color: var(--green);
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    section {
+      margin-top: 42px;
+      padding-top: 4px;
+    }
+
+    .section-title {
+      margin-bottom: 16px;
+      color: #f0f6fc;
+      font-size: 1.25rem;
+    }
+
+    .section-title::before {
+      content: "$ ";
+      color: var(--green);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      grid-column: span 12;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(17, 24, 39, 0.55);
+    }
+
+    @media (min-width: 720px) {
+      .card.half {
+        grid-column: span 6;
+      }
+
+      .card.third {
+        grid-column: span 4;
+      }
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      color: #f0f6fc;
+      font-size: 1rem;
+    }
+
+    .card p {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border: 1px solid rgba(126, 231, 135, 0.28);
+      border-radius: 999px;
+      color: var(--green);
+      font-size: 0.8rem;
+    }
+
+    ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    li + li {
+      margin-top: 4px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .status {
+      color: var(--green);
+      font-size: 0.85rem;
+      margin: 0 0 8px;
+    }
+
+    .footer {
+      margin-top: 46px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .ascii {
+      color: var(--green);
+      white-space: pre-wrap;
+      font-size: 0.78rem;
+      line-height: 1.25;
+      margin: 0 0 22px;
+    }
+
+    .warning {
+      color: var(--danger);
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        width: min(100% - 20px, 960px);
+        padding-top: 20px;
+      }
+
+      .terminal-body {
+        padding: 20px;
+      }
+
+      .ascii {
+        font-size: 0.62rem;
+        overflow-x: auto;
+      }
+
+      nav a {
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+        <span class="terminal-title">sage-502@portfolio:~</span>
+      </div>
+
+      <div class="terminal-body">
+        <pre class="ascii">
+   _____                   ____   ____  ____
+  / ___/____  ____ ____   / ___/ / __ \/___ \
+  \__ \/ __ `/ __ `/ _ \  \__ \ / / / /___/ /
+ ___/ / /_/ / /_/ /  __/ ___/ // /_/ // ___/
+/____/\__,_/\__, /\___(_)____/ \____//_____/
+            /___/
+        </pre>
+
+        <div class="hero" id="home">
+          <p>
+            <span class="prompt">jjh@portfolio:~$</span>
+            <span class="command">whoami</span>
+          </p>
+
+          <h1>Portfolio</h1>
+
+          <p class="subtitle">
+            Undergraduate student in Cyber Security, interested in system security and binary analysis.
+            I build small labs, analyze x86 binaries, and document what I learn through hands-on security projects.
+          </p>
+
+          <nav aria-label="Primary navigation">
+            <a href="#about">about</a>
+            <a href="#projects">projects</a>
+            <a href="#writeups">writeups</a>
+            <a href="#skills">skills</a>
+            <a href="#activities">activities</a>
+            <a href="#contact">contact</a>
+            <a href="https://github.com/sage-502" target="_blank" rel="noreferrer">github</a>
+          </nav>
+        </div>
+
+        <section id="about">
+          <h2 class="section-title">cat about.txt</h2>
+
+          <div class="card">
+            <p>
+              I am focused on understanding how binaries behave at a low level:
+              stack memory, calling conventions, exploitation primitives, and mitigation mechanisms.
+              My current work centers on pwnable study environments, ELF static analysis,
+              and educational materials for beginner system hacking learners.
+            </p>
+
+            <p class="muted">
+              Research interests: system security, binary analysis, kernel security, and fuzzing.
+            </p>
+          </div>
+        </section>
+
+        <section id="projects">
+          <h2 class="section-title">ls projects/</h2>
+
+          <div class="grid">
+            <article class="card half">
+              <p class="status">[in progress]</p>
+
+              <h3>
+                <a href="https://github.com/sage-502/mitigation-lab" target="_blank" rel="noreferrer">
+                  mitigation-lab
+                </a>
+              </h3>
+
+              <p>
+                A hands-on x86 binary mitigation study project derived from pwnable-lab.
+                It compares binaries with protections enabled and disabled to understand
+                how mitigations affect exploit behavior.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">x86</span>
+                <span class="tag">mitigation</span>
+                <span class="tag">pwnable</span>
+                <span class="tag">Linux</span>
+              </div>
+            </article>
+
+            <article class="card half">
+              <p class="status">[in progress]</p>
+
+              <h3>
+                <a href="https://github.com/sage-502/elfcat" target="_blank" rel="noreferrer">
+                  elfcat
+                </a>
+              </h3>
+
+              <p>
+                A team project building a CLI tool for ELF static security analysis.
+                The tool aims to inspect ELF headers, mitigation status,
+                and potentially dangerous function usage.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">ELF</span>
+                <span class="tag">CLI</span>
+                <span class="tag">static analysis</span>
+                <span class="tag">team project</span>
+              </div>
+            </article>
+
+            <article class="card half">
+              <p class="status">[completed]</p>
+
+              <h3>
+                <a href="https://github.com/sage-502/pwnable-lab" target="_blank" rel="noreferrer">
+                  pwnable-lab
+                </a>
+              </h3>
+
+              <p>
+                A collection of 32-bit stack vulnerability practice materials.
+                It includes vulnerable binaries, exploit writing practice,
+                and patching exercises.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">BOF</span>
+                <span class="tag">format string bug</span>
+                <span class="tag">exploit</span>
+                <span class="tag">patching</span>
+              </div>
+            </article>
+
+            <article class="card half">
+              <p class="status">[completed]</p>
+
+              <h3>
+                <a href="https://github.com/sage-502/pwnable-intro" target="_blank" rel="noreferrer">
+                  pwnable-intro
+                </a>
+              </h3>
+
+              <p>
+                Introductory pwnable lecture materials for junior members of the department hacking club.
+                I designed the curriculum, lecture notes, and demonstration materials.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">teaching</span>
+                <span class="tag">system hacking</span>
+                <span class="tag">lecture</span>
+                <span class="tag">demo</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="writeups">
+          <h2 class="section-title">ls writeups/</h2>
+
+          <div class="grid">
+            <article class="card half">
+              <p class="status">[featured]</p>
+
+              <h3>
+                <a
+                  href="https://velog.io/@name001/pwnable-pwnable.kr-horcruxes"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  horcruxes
+                </a>
+              </h3>
+
+              <p class="muted">
+                pwnable.kr / x86 / ROP / binary analysis
+              </p>
+
+              <ul>
+                <li>Analyzed an x86 ELF binary without source code.</li>
+                <li>Recovered program flow from disassembly.</li>
+                <li>Used BOF in <code>gets()</code> to redirect execution flow.</li>
+                <li>Built a ROP chain to call functions A-G and recover randomized values.</li>
+              </ul>
+
+              <div class="tag-row">
+                <span class="tag">pwnable.kr</span>
+                <span class="tag">ROP</span>
+                <span class="tag">GDB</span>
+                <span class="tag">ELF</span>
+              </div>
+            </article>
+
+            <article class="card half">
+              <p class="status">[featured]</p>
+
+              <h3>
+                <a
+                  href="https://velog.io/@name001/pwnable-passcord-pwnable.kr"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  passcode
+                </a>
+              </h3>
+
+              <p class="muted">
+                pwnable.kr / GOT overwrite / stack frame analysis
+              </p>
+
+              <ul>
+                <li>Analyzed stack frame reuse between <code>welcome()</code> and <code>login()</code>.</li>
+                <li>Identified arbitrary write caused by incorrect <code>scanf()</code> usage.</li>
+                <li>Overwrote <code>exit@got</code> under Partial RELRO.</li>
+                <li>Redirected control flow to the login success path.</li>
+              </ul>
+
+              <div class="tag-row">
+                <span class="tag">GOT overwrite</span>
+                <span class="tag">scanf</span>
+                <span class="tag">stack</span>
+                <span class="tag">x86</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="skills">
+          <h2 class="section-title">cat skills.json</h2>
+
+          <div class="grid">
+            <div class="card third">
+              <h3>Languages</h3>
+
+              <ul>
+                <li>C / C++</li>
+                <li>Python</li>
+                <li>x86 Assembly <span class="muted">(analysis)</span></li>
+              </ul>
+            </div>
+
+            <div class="card third">
+              <h3>Tools</h3>
+
+              <ul>
+                <li>GDB</li>
+                <li>IDA</li>
+                <li>Git / GitHub</li>
+              </ul>
+            </div>
+
+            <div class="card third">
+              <h3>Environment</h3>
+
+              <ul>
+                <li>Linux / Ubuntu</li>
+                <li>ELF binaries</li>
+                <li>32-bit x86 labs</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="activities">
+          <h2 class="section-title">cat activities.log</h2>
+
+          <div class="card">
+            <ul>
+              <li>
+                Department Hacking Club — participated in system/web hacking study sessions,
+                led introductory system hacking sessions, and currently serving as club president.
+              </li>
+              <li>
+                Incognito 2025 — participated as conference staff.
+              </li>
+              <li>
+                Linux Master 2nd Grade.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="contact">
+          <h2 class="section-title">cat contact.txt</h2>
+
+          <div class="card">
+            <p>
+              GitHub:
+              <a href="https://github.com/sage-502" target="_blank" rel="noreferrer">
+                github.com/sage-502
+              </a>
+              <br />
+
+              Write-ups:
+              <a href="https://velog.io/@name001" target="_blank" rel="noreferrer">
+                velog.io/@name001
+              </a>
+              <br />
+
+              Email:
+              <a href="mailto:jjhcat0402@gmail.com">
+                jjhcat0402@gmail.com
+              </a>
+            </p>
+
+            <p>
+              <span class="prompt">jjh@portfolio:~$</span>
+              <span class="command">exit</span><span class="cursor"></span>
+            </p>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <p>Built with plain HTML/CSS. No frameworks, just curiosity.</p>
+        </footer>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
